@@ -116,9 +116,9 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
       <div className="no-print space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Laporan Keuangan & Arus Kas</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Laporan PDF</h1>
             <p className="text-sm text-gray-500 mt-1">
-              Pratinjau dan unduh dokumen financial report resmi berformat PDF.
+              Pratinjau dan cetak laporan keuangan per periode.
             </p>
           </div>
 
