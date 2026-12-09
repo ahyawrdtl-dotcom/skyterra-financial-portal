@@ -19,63 +19,37 @@ import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { canAccess, type Role } from "@/lib/roles";
 import { logoutAction } from "@/lib/auth-actions";
-
-const menuItems = [
-  {
-    label: "Menu Utama",
-    items: [
-      {
-        name: "Dashboard",
-        href: "/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        name: "Arus Kas",
-        href: "/dashboard/cashflow",
-        icon: ArrowLeftRight,
-      },
-      {
-        name: "Inventaris Sparepart",
-        href: "/dashboard/sparepart",
-        icon: Package,
-      },
-    ],
-  },
-  {
-    label: "Kalkulasi & Laporan",
-    items: [
-      {
-        name: "Kalkulator Pajak",
-        href: "/dashboard/tax",
-        icon: Calculator,
-      },
-      {
-        name: "Laporan PDF",
-        href: "/dashboard/reports",
-        icon: FileText,
-      },
-    ],
-  },
-  {
-    label: "Sistem",
-    items: [
-      {
-        name: "Profil Saya",
-        href: "/dashboard/profile",
-        icon: UserCircle,
-      },
-      {
-        name: "Pengaturan",
-        href: "/dashboard/settings",
-        icon: Settings,
-      },
-    ],
-  },
-];
+import { usePreferences } from "@/components/preferences-provider";
 
 export default function Sidebar({ role }: { role: Role }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const { t } = usePreferences();
+
+  const menuItems = [
+    {
+      label: t.nav.mainMenu,
+      items: [
+        { name: t.nav.dashboard, href: "/dashboard", icon: LayoutDashboard },
+        { name: t.nav.cashflow, href: "/dashboard/cashflow", icon: ArrowLeftRight },
+        { name: t.nav.sparepart, href: "/dashboard/sparepart", icon: Package },
+      ],
+    },
+    {
+      label: t.nav.calcReports,
+      items: [
+        { name: t.nav.tax, href: "/dashboard/tax", icon: Calculator },
+        { name: t.nav.reports, href: "/dashboard/reports", icon: FileText },
+      ],
+    },
+    {
+      label: t.nav.system,
+      items: [
+        { name: t.nav.profile, href: "/dashboard/profile", icon: UserCircle },
+        { name: t.nav.settings, href: "/dashboard/settings", icon: Settings },
+      ],
+    },
+  ];
 
   return (
     <aside
@@ -157,7 +131,7 @@ export default function Sidebar({ role }: { role: Role }) {
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-red-400 hover:bg-red-400/10 transition-all duration-200 w-full"
           >
             <LogOut className="w-5 h-5 shrink-0" />
-            {!collapsed && <span>Keluar</span>}
+            {!collapsed && <span>{t.nav.logout}</span>}
           </button>
         </form>
       </div>

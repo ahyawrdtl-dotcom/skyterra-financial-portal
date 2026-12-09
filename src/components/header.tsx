@@ -3,8 +3,9 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Bell, CheckCircle2, Search } from "lucide-react";
+import { AlertTriangle, Bell, CheckCircle2, Globe, Moon, Search, Sun } from "lucide-react";
 import { ROLE_LABEL, type SessionUser } from "@/lib/roles";
+import { usePreferences } from "@/components/preferences-provider";
 
 export interface LowStockNotice {
   id: string;
@@ -21,6 +22,7 @@ export default function Header({
   lowStockItems?: LowStockNotice[];
 }) {
   const router = useRouter();
+  const { lang, theme, toggleLang, toggleTheme, t } = usePreferences();
   const [query, setQuery] = useState("");
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -62,19 +64,46 @@ export default function Header({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari transaksi..."
+          placeholder={t.header.searchPlaceholder}
           className="bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none w-full"
         />
       </form>
 
       {/* Right Section */}
-      <div className="flex items-center gap-4 ml-4">
+      <div className="flex items-center gap-2.5 ml-4">
+        {/* Language Toggle (ID / EN) */}
+        <button
+          type="button"
+          onClick={toggleLang}
+          title={t.header.toggleLang}
+          aria-label={t.header.toggleLang}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+        >
+          <Globe className="w-3.5 h-3.5 text-skyterra-cyan" />
+          <span>{lang.toUpperCase()}</span>
+        </button>
+
+        {/* Dark / Light Mode Toggle */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={t.header.toggleTheme}
+          aria-label={t.header.toggleTheme}
+          className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 transition-colors"
+        >
+          {theme === "dark" ? (
+            <Sun className="w-4 h-4 text-amber-400" />
+          ) : (
+            <Moon className="w-4 h-4 text-gray-500" />
+          )}
+        </button>
+
         {/* Notifications */}
         <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => setNotifOpen((prev) => !prev)}
-            aria-label="Notifikasi stok sparepart"
+            aria-label={t.header.notifications}
             className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
           >
             <Bell className="w-5 h-5 text-gray-500" />
@@ -87,11 +116,11 @@ export default function Header({
             <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-gray-100 shadow-xl p-4 z-50">
               <div className="flex items-center justify-between mb-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-gray-700">
-                  Notifikasi Sistem
+                  {t.header.notifications}
                 </p>
                 {lowStockItems.length > 0 && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">
-                    {lowStockItems.length} menipis
+                    {lowStockItems.length} {t.header.lowStockCount}
                   </span>
                 )}
               </div>
@@ -99,7 +128,7 @@ export default function Header({
               {lowStockItems.length === 0 ? (
                 <div className="flex items-center gap-2.5 text-xs text-emerald-700 bg-emerald-50 rounded-xl p-3">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Semua stok sparepart dalam kondisi aman.</span>
+                  <span>{t.header.allStockSafe}</span>
                 </div>
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -116,7 +145,7 @@ export default function Header({
                           {item.name}
                         </p>
                         <p className="text-[11px] text-amber-700">
-                          Sisa stok {item.stock} (min. {item.minStock})
+                          {t.header.stockLeft} {item.stock} (min. {item.minStock})
                         </p>
                       </div>
                     </Link>
@@ -128,17 +157,17 @@ export default function Header({
         </div>
 
         {/* Role Badge */}
-        <span className="text-[10px] font-bold uppercase tracking-wider bg-skyterra-cyan/10 text-skyterra-cyan px-2.5 py-1 rounded-full">
+        <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-skyterra-cyan/10 text-skyterra-cyan px-2.5 py-1 rounded-full">
           {ROLE_LABEL[user.role]}
         </span>
 
         {/* Profile */}
         <Link
           href="/dashboard/profile"
-          title="Lihat profil"
-          className="flex items-center gap-3 pl-4 border-l border-gray-200 rounded-lg hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skyterra-blue/30"
+          title={t.header.viewProfile}
+          className="flex items-center gap-3 pl-3 border-l border-gray-200 rounded-lg hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-skyterra-blue/30"
         >
-          <div className="text-right">
+          <div className="text-right hidden md:block">
             <p className="text-sm font-semibold text-gray-800">{user.name}</p>
             <p className="text-[11px] text-gray-400">{user.division}</p>
           </div>

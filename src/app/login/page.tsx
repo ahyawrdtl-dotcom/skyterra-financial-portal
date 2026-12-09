@@ -86,13 +86,6 @@ export default function LoginPage({
             <p className="text-base font-semibold text-slate-900">SkyTerra</p>
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            Masuk ke portal keuangan
-          </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Gunakan akun kantor yang diberikan oleh Super Admin.
-          </p>
-
           <LoginForm from={searchParams.from ?? ""} />
         </div>
       </section>
