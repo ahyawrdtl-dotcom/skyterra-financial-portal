@@ -48,6 +48,22 @@ export const DEFAULT_USERS: StoredUser[] = [
     division: "Divisi Finance",
     passwordHash: "52b588d5ac6e81abd20bf926a5a7a63abfb6053a7e00ec36487dcb25bce1c0aa", // Viewer#2026
   },
+  {
+    id: "usr-004",
+    name: "Rio Candra Indrawan",
+    email: "ceo@skyterra.co.id",
+    role: "super_admin",
+    division: "Semua Divisi",
+    passwordHash: "b5af2beb9b7fd5aa4eb21b61925bd3856793e54e0a39052fbcfaf5b477fd07f3", // Admin#2026
+  },
+  {
+    id: "usr-005",
+    name: "Fazla Dwika Simahate",
+    email: "admin2@skyterra.co.id",
+    role: "super_admin",
+    division: "Semua Divisi",
+    passwordHash: "b5af2beb9b7fd5aa4eb21b61925bd3856793e54e0a39052fbcfaf5b477fd07f3", // Admin#2026
+  },
 ];
 
 // ------------------------------------------------------------

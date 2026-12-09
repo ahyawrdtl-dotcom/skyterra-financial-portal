@@ -20,7 +20,7 @@ import type { Role, SessionUser } from "@/lib/roles";
 
 async function ensureSeededUsers() {
   const count = await prisma.user.count();
-  if (count > 0) return;
+  if (count >= DEFAULT_USERS.length) return;
   await prisma.user.createMany({
     data: DEFAULT_USERS.map((u) => ({
       id: u.id,
