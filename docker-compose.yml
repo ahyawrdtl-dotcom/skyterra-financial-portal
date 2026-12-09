@@ -1,0 +1,25 @@
+# PostgreSQL lokal untuk SkyTerra Financial Portal.
+# Jalankan: npm run db:up   (butuh Docker Desktop)
+# Kredensial di bawah hanya untuk development lokal; samakan dengan DATABASE_URL di .env
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: skyterra-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: skyterra_db
+      TZ: Asia/Jakarta
+    ports:
+      - "5432:5432"
+    volumes:
+      - skyterra_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d skyterra_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  skyterra_pgdata:
