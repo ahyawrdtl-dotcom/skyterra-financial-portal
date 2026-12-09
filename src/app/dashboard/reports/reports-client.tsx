@@ -13,6 +13,7 @@ import { formatRupiah, formatTanggal } from "@/lib/utils";
 import { divisions } from "@/lib/mock-data";
 import type { Transaction } from "@/lib/mock-data";
 import type { SessionUser } from "@/lib/roles";
+import { usePreferences } from "@/components/preferences-provider";
 
 interface ReportsClientProps {
   transactions: Transaction[];
@@ -35,6 +36,7 @@ const MONTH_NAMES = [
 ];
 
 export default function ReportsClient({ transactions, user }: ReportsClientProps) {
+  const { t } = usePreferences();
   const now = new Date();
   const [periodType, setPeriodType] = useState<"monthly" | "quarterly" | "yearly">("monthly");
   const [selectedMonth, setSelectedMonth] = useState<number>(now.getMonth()); // 0-11
@@ -116,9 +118,9 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
       <div className="no-print space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Laporan PDF</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t.pages.reportsTitle}</h1>
             <p className="text-sm text-gray-500 mt-1">
-              Pratinjau dan cetak laporan keuangan per periode.
+              {t.pages.reportsSubtitle}
             </p>
           </div>
 
@@ -127,7 +129,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
             className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-skyterra-cyan to-skyterra-blue text-white rounded-xl text-sm font-semibold hover:opacity-90 shadow-md transition-all shrink-0"
           >
             <Printer className="w-4 h-4" />
-            Cetak / Unduh PDF
+            {t.pages.reportsPrintBtn}
           </button>
         </div>
 

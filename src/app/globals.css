@@ -7,10 +7,79 @@
   --foreground: #0f172a;
 }
 
+html.dark {
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  color-scheme: dark;
+}
+
 body {
   color: var(--foreground);
   background: var(--background);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* Global Dark Mode surface & contrast overrides (excluded from printable A4 documents) */
+@media screen {
+  html.dark .bg-gray-50 {
+    background-color: #0b1120;
+  }
+
+  html.dark .bg-white:not(.printable-document):not(.printable-document *) {
+    background-color: #111827;
+  }
+
+  html.dark .bg-gray-50\/80:not(.printable-document):not(.printable-document *),
+  html.dark .bg-gray-50\/70:not(.printable-document):not(.printable-document *),
+  html.dark .bg-gray-50\/50:not(.printable-document):not(.printable-document *),
+  html.dark .bg-gray-100:not(.printable-document):not(.printable-document *) {
+    background-color: #1e293b;
+  }
+
+  html.dark .border-gray-200\/80:not(.printable-document):not(.printable-document *),
+  html.dark .border-gray-200\/60:not(.printable-document):not(.printable-document *),
+  html.dark .border-gray-200:not(.printable-document):not(.printable-document *),
+  html.dark .border-gray-100:not(.printable-document):not(.printable-document *),
+  html.dark .border-gray-50:not(.printable-document):not(.printable-document *) {
+    border-color: #1f2937;
+  }
+
+  html.dark .text-gray-900:not(.printable-document):not(.printable-document *),
+  html.dark .text-gray-800:not(.printable-document):not(.printable-document *),
+  html.dark .text-slate-900:not(.printable-document):not(.printable-document *) {
+    color: #f1f5f9;
+  }
+
+  html.dark .text-gray-700:not(.printable-document):not(.printable-document *),
+  html.dark .text-gray-600:not(.printable-document):not(.printable-document *),
+  html.dark .text-slate-700:not(.printable-document):not(.printable-document *) {
+    color: #cbd5e1;
+  }
+
+  html.dark .text-gray-500:not(.printable-document):not(.printable-document *),
+  html.dark .text-gray-400:not(.printable-document):not(.printable-document *) {
+    color: #94a3b8;
+  }
+
+  html.dark .hover\:bg-gray-50:hover:not(.printable-document):not(.printable-document *),
+  html.dark .hover\:bg-gray-50\/50:hover:not(.printable-document):not(.printable-document *),
+  html.dark .hover\:bg-gray-100:hover:not(.printable-document):not(.printable-document *) {
+    background-color: #1e293b;
+  }
+
+  html.dark input:not(.printable-document *),
+  html.dark select:not(.printable-document *),
+  html.dark textarea:not(.printable-document *) {
+    background-color: #0f172a;
+    color: #f1f5f9;
+    border-color: #334155;
+  }
+
+  /* Keep A4 PDF preview crisp white paper in dark mode */
+  html.dark .printable-document {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
 }
 
 /* Print styling untuk Laporan PDF resmi */

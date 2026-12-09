@@ -21,6 +21,7 @@ import {
   updateUserAccessAction,
   type UserMgmtState,
 } from "@/lib/auth-actions";
+import { usePreferences } from "@/components/preferences-provider";
 
 interface SettingsClientProps {
   users: SessionUser[];
@@ -92,6 +93,7 @@ function SubmitBtn({ label }: { label: string }) {
 }
 
 export default function SettingsClient({ users, currentUserId }: SettingsClientProps) {
+  const { t } = usePreferences();
   const [showAdd, setShowAdd] = useState(false);
   const [roleInput, setRoleInput] = useState<Role>("manajer_divisi");
   const [feedback, setFeedback] = useState<UserMgmtState | null>(null);
@@ -125,9 +127,9 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Pengaturan & RBAC</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t.pages.settingsTitle}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Kelola akun pengguna, hak akses, dan data master.
+          {t.pages.settingsSubtitle}
         </p>
       </div>
 
@@ -157,7 +159,7 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
       <section className="bg-white rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
           <div>
-            <h2 className="text-base font-bold text-gray-900">Manajemen Pengguna</h2>
+            <h2 className="text-base font-bold text-gray-900">{t.pages.settingsUsersTitle}</h2>
             <p className="text-xs text-gray-500">{users.length} akun terdaftar</p>
           </div>
 
@@ -167,7 +169,7 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
             className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-skyterra-cyan to-skyterra-blue text-white text-sm font-semibold hover:opacity-90 transition-opacity"
           >
             <Plus className="w-4 h-4" />
-            Tambah Akun
+            {t.pages.settingsAddUser}
           </button>
         </div>
 

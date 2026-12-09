@@ -20,6 +20,7 @@ import {
 import { formatRupiah, formatTanggal } from "@/lib/utils";
 import type { Transaction } from "@/lib/mock-data";
 import type { SessionUser } from "@/lib/roles";
+import { usePreferences } from "@/components/preferences-provider";
 
 interface TaxClientProps {
   transactions: Transaction[];
@@ -27,6 +28,7 @@ interface TaxClientProps {
 }
 
 export default function TaxClient({ transactions, user }: TaxClientProps) {
+  const { t } = usePreferences();
   const [activeTab, setActiveTab] = useState<"rekap" | "simulasi">("rekap");
   const [periodFilter, setPeriodFilter] = useState<"all" | "this_month" | "this_year">("all");
   const [taxFilter, setTaxFilter] = useState<"all" | "taxable" | "exempt">("all");
@@ -120,9 +122,9 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Kalkulator Pajak</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t.pages.taxTitle}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Estimasi PPh 23, PPN 11%, dan simulasi tagihan proyek.
+          {t.pages.taxSubtitle}
         </p>
       </div>
 
@@ -137,7 +139,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
           }`}
         >
           <Scale className="w-4 h-4" />
-          Rekapitulasi Pajak
+          {t.pages.taxTabRecap}
         </button>
         <button
           onClick={() => setActiveTab("simulasi")}
@@ -148,7 +150,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
           }`}
         >
           <Calculator className="w-4 h-4" />
-          Simulasi Invoice
+          {t.pages.taxTabSim}
         </button>
       </div>
 
