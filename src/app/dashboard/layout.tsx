@@ -13,7 +13,7 @@ export default async function DashboardLayout({
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const lowStockItems = listSpareparts()
+  const lowStockItems = (await listSpareparts())
     .filter(isLowStock)
     .map((item) => ({
       id: item.id,

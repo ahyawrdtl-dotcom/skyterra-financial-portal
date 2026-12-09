@@ -12,8 +12,8 @@ export default async function SparepartPage() {
 
   return (
     <InventoryClient
-      items={listSpareparts()}
-      movements={listMovements(15)}
+      items={await listSpareparts()}
+      movements={await listMovements(15)}
       canManage={canManageInventory(user)}
     />
   );

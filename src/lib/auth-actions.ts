@@ -6,14 +6,16 @@ import { redirect } from "next/navigation";
 import {
   SESSION_COOKIE,
   SESSION_MAX_AGE,
-  changePassword,
   createSessionToken,
-  createUserAccount,
-  deleteUserAccount,
-  updateUserAccess,
-  verifyCredentials,
   verifySessionToken,
 } from "@/lib/auth";
+import {
+  changePasswordDb,
+  createUserAccountDb,
+  deleteUserAccountDb,
+  updateUserAccessDb,
+  verifyCredentialsDb,
+} from "@/lib/users-db";
 import { divisions } from "@/lib/mock-data";
 import type { Role } from "@/lib/roles";
 
@@ -34,7 +36,7 @@ export async function loginAction(
     return { error: "Isi email dan kata sandi.", email };
   }
 
-  const user = await verifyCredentials(email, password);
+  const user = await verifyCredentialsDb(email, password);
   if (!user) {
     return { error: "Email atau kata sandi salah. Periksa kembali lalu coba lagi.", email };
   }
@@ -83,7 +85,7 @@ export async function changePasswordAction(
   if (next !== confirm)
     return { status: "error", field: "confirm", message: "Konfirmasi tidak sama dengan kata sandi baru." };
 
-  const ok = await changePassword(user.id, user.email, current, next);
+  const ok = await changePasswordDb(user.id, user.email, current, next);
   if (!ok) return { status: "error", field: "current", message: "Kata sandi saat ini salah." };
 
   return { status: "success", message: "Kata sandi berhasil diubah. Gunakan kata sandi baru saat login berikutnya." };
@@ -122,7 +124,7 @@ export async function createUserAction(
     return { status: "error", message: "Kata sandi awal minimal 8 karakter." };
   }
 
-  const res = await createUserAccount({ name, email, role, division, password });
+  const res = await createUserAccountDb({ name, email, role, division, password });
   if (!res.ok) return { status: "error", message: res.message };
 
   revalidatePath("/dashboard/settings");
@@ -144,7 +146,7 @@ export async function updateUserAccessAction(
     return { status: "error", message: "Divisi tidak valid." };
   }
 
-  const res = updateUserAccess(userId, role, division);
+  const res = await updateUserAccessDb(userId, role, division);
   if (!res.ok) return { status: "error", message: res.message };
 
   revalidatePath("/dashboard/settings");
@@ -158,7 +160,7 @@ export async function deleteUserAction(userId: string): Promise<UserMgmtState> {
     return { status: "error", message: "Hanya Super Admin yang dapat menghapus akun." };
   }
 
-  const res = deleteUserAccount(userId, actor.id);
+  const res = await deleteUserAccountDb(userId, actor.id);
   if (!res.ok) return { status: "error", message: res.message };
 
   revalidatePath("/dashboard/settings");

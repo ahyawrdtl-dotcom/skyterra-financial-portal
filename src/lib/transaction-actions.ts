@@ -71,7 +71,7 @@ export async function uploadTransactionsAction(
     if (result.valid.length === 0) {
       return { status: "error", ...base, message: "Tidak ada baris valid untuk diimpor." };
     }
-    const saved = insertTransactions(result.valid);
+    const saved = await insertTransactions(result.valid);
     revalidateCashflow();
     return {
       status: "imported",
@@ -111,7 +111,7 @@ export async function addTransactionAction(
       user
     );
     if (!v.ok) return { status: "error", messages: v.messages };
-    insertTransactions([v.value]);
+    await insertTransactions([v.value]);
     revalidateCashflow();
     return { status: "success" };
   } catch (e) {
@@ -132,7 +132,7 @@ export async function deleteTransactionsAction(ids: string[]): Promise<DeleteRes
     const user = await requireWriter();
     if (!Array.isArray(ids) || ids.length === 0 || ids.length > 1000 || !ids.every((x) => typeof x === "string"))
       return { ok: false, message: "Tidak ada transaksi yang dipilih." };
-    const deleted = deleteTransactions(ids, user);
+    const deleted = await deleteTransactions(ids, user);
     revalidateCashflow();
     return { ok: true, deleted };
   } catch (e) {

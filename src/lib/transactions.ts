@@ -8,6 +8,7 @@
 // ============================================================
 
 import { categories, divisions, type Transaction } from "@/lib/mock-data";
+import { hasDatabaseUrl, prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/roles";
 
 export type NewTransaction = Omit<Transaction, "id">;
@@ -27,32 +28,72 @@ export const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
 export const MAX_ROWS = 500;
 
 // ------------------------------------------------------------
-// Penyimpanan
+// Penyimpanan (PostgreSQL via Prisma jika DATABASE_URL diatur,
+// fallback ke memori server jika belum ada database).
 // ------------------------------------------------------------
 const store = globalThis as unknown as { __skyterraTrx?: Transaction[] };
-const db = (store.__skyterraTrx ??= []);
+const memDb = (store.__skyterraTrx ??= []);
 
 /** Transaksi yang boleh dilihat user: Super Admin semua, lainnya hanya divisinya. */
-export function listTransactions(user: SessionUser): Transaction[] {
+export async function listTransactions(user: SessionUser): Promise<Transaction[]> {
+  if (hasDatabaseUrl) {
+    const rows = await prisma.transaction.findMany({
+      where: user.role === "super_admin" ? undefined : { division: user.division },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      date: r.date,
+      description: r.description,
+      division: r.division,
+      category: r.category,
+      type: r.type as "income" | "expense",
+      amount: r.amount,
+    }));
+  }
   const rows =
-    user.role === "super_admin" ? db : db.filter((t) => t.division === user.division);
+    user.role === "super_admin" ? memDb : memDb.filter((t) => t.division === user.division);
   return [...rows].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function insertTransactions(rows: NewTransaction[]): number {
-  for (const r of rows) db.push({ id: crypto.randomUUID(), ...r });
+export async function insertTransactions(rows: NewTransaction[]): Promise<number> {
+  if (rows.length === 0) return 0;
+  if (hasDatabaseUrl) {
+    const res = await prisma.transaction.createMany({
+      data: rows.map((r) => ({
+        date: r.date,
+        description: r.description,
+        division: r.division,
+        category: r.category,
+        type: r.type,
+        amount: r.amount,
+      })),
+    });
+    return res.count;
+  }
+  for (const r of rows) memDb.push({ id: crypto.randomUUID(), ...r });
   return rows.length;
 }
 
 /** Hapus transaksi berdasarkan id. Non-Super Admin hanya bisa menghapus data divisinya. */
-export function deleteTransactions(ids: string[], user: SessionUser): number {
+export async function deleteTransactions(ids: string[], user: SessionUser): Promise<number> {
+  if (ids.length === 0) return 0;
+  if (hasDatabaseUrl) {
+    const res = await prisma.transaction.deleteMany({
+      where:
+        user.role === "super_admin"
+          ? { id: { in: ids } }
+          : { id: { in: ids }, division: user.division },
+    });
+    return res.count;
+  }
   const target = new Set(ids);
   let removed = 0;
-  for (let i = db.length - 1; i >= 0; i--) {
-    const t = db[i];
+  for (let i = memDb.length - 1; i >= 0; i--) {
+    const t = memDb[i];
     if (!target.has(t.id)) continue;
     if (user.role !== "super_admin" && t.division !== user.division) continue;
-    db.splice(i, 1);
+    memDb.splice(i, 1);
     removed++;
   }
   return removed;

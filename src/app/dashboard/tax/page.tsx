@@ -10,7 +10,7 @@ export default async function TaxPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const transactions = listTransactions(user);
+  const transactions = await listTransactions(user);
 
   return <TaxClient transactions={transactions} user={user} />;
 }

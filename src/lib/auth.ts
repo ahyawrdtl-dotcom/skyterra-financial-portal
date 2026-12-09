@@ -23,7 +23,7 @@ export const SESSION_MAX_AGE = 60 * 60 * 8; // 8 jam (satu hari kerja)
 // Akun demo — ganti dengan tabel `users` di database (bcrypt/argon2)
 // saat backend sudah tersedia.
 // ------------------------------------------------------------
-const DEFAULT_USERS: StoredUser[] = [
+export const DEFAULT_USERS: StoredUser[] = [
   {
     id: "usr-001",
     name: "Wirdatul Ahya",
@@ -90,14 +90,14 @@ async function hmacKey(): Promise<CryptoKey> {
   );
 }
 
-async function sha256Hex(text: string): Promise<string> {
+export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(text));
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
+export function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);

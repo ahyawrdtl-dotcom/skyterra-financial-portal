@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { listUsers } from "@/lib/auth";
+import { listUsersDb } from "@/lib/users-db";
 import { getCurrentUser } from "@/lib/session";
 import SettingsClient from "./settings-client";
 
@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   if (!user) redirect("/login");
   if (user.role !== "super_admin") redirect("/dashboard");
 
-  const users = listUsers();
+  const users = await listUsersDb();
 
   return <SettingsClient users={users} currentUserId={user.id} />;
 }

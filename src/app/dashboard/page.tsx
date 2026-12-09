@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const trx = listTransactions(user);
+  const trx = await listTransactions(user);
   const sum = (type: "income" | "expense", month?: string) =>
     trx
       .filter((t) => t.type === type && (!month || t.date.startsWith(month)))
@@ -63,7 +63,7 @@ export default async function DashboardPage() {
   const recent = trx.slice(0, 5);
   const isEmpty = trx.length === 0;
 
-  const spareparts = listSpareparts();
+  const spareparts = await listSpareparts();
   const totalStockUnits = spareparts.reduce((s, p) => s + p.stock, 0);
   const inventoryValue = spareparts.reduce((s, p) => s + p.stock * p.price, 0);
   const lowStockParts = spareparts.filter(isLowStock);

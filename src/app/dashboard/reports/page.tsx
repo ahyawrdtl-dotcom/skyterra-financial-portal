@@ -10,7 +10,7 @@ export default async function ReportsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const transactions = listTransactions(user);
+  const transactions = await listTransactions(user);
 
   return <ReportsClient transactions={transactions} user={user} />;
 }

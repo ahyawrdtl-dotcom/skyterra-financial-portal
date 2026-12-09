@@ -15,7 +15,7 @@ export default async function CashflowPage({
 
   return (
     <CashflowClient
-      transactions={listTransactions(user)}
+      transactions={await listTransactions(user)}
       canWrite={canWrite(user)}
       lockedDivision={user.role === "super_admin" ? null : user.division}
       initialQuery={searchParams?.q ?? ""}

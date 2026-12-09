@@ -8,6 +8,7 @@
 // ============================================================
 
 import type { SessionUser } from "@/lib/roles";
+import { hasDatabaseUrl, prisma } from "@/lib/prisma";
 
 import {
   SPAREPART_CATEGORIES,
@@ -77,7 +78,8 @@ export function validateSparepart(
 }
 
 // ------------------------------------------------------------
-// Penyimpanan (memori server)
+// Penyimpanan (PostgreSQL via Prisma jika DATABASE_URL diatur,
+// fallback ke memori server jika belum ada database).
 // ------------------------------------------------------------
 const store = globalThis as unknown as {
   __skyterraParts?: Sparepart[];
@@ -95,18 +97,87 @@ function logMove(m: Omit<StockMovement, "id" | "at">) {
   if (moves.length > MAX_MOVES_KEPT) moves.length = MAX_MOVES_KEPT;
 }
 
-export function listSpareparts(): Sparepart[] {
+function mapPart(p: {
+  id: string;
+  name: string;
+  category: string;
+  stock: number;
+  minStock: number;
+  price: number;
+  updatedAt: Date;
+}): Sparepart {
+  return {
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    stock: p.stock,
+    minStock: p.minStock,
+    price: p.price,
+    updatedAt: p.updatedAt.toISOString(),
+  };
+}
+
+export async function listSpareparts(): Promise<Sparepart[]> {
+  if (hasDatabaseUrl) {
+    const rows = await prisma.sparepart.findMany();
+    return rows
+      .map(mapPart)
+      .sort((a, b) => Number(isLowStock(b)) - Number(isLowStock(a)) || a.name.localeCompare(b.name, "id"));
+  }
   // Stok menipis tampil paling atas, lalu urut nama
   return [...items].sort(
     (a, b) => Number(isLowStock(b)) - Number(isLowStock(a)) || a.name.localeCompare(b.name, "id")
   );
 }
 
-export function listMovements(limit = 20): StockMovement[] {
+export async function listMovements(limit = 20): Promise<StockMovement[]> {
+  if (hasDatabaseUrl) {
+    const rows = await prisma.stockMovement.findMany({
+      orderBy: { at: "desc" },
+      take: limit,
+    });
+    return rows.map((m) => ({
+      id: m.id,
+      itemId: m.itemId,
+      itemName: m.itemName,
+      type: m.type as MovementType,
+      qty: m.qty,
+      stockAfter: m.stockAfter,
+      note: m.note,
+      by: m.by,
+      at: m.at.toISOString(),
+    }));
+  }
   return moves.slice(0, limit);
 }
 
-export function createSparepart(input: SparepartInput, user: SessionUser): Sparepart {
+export async function createSparepart(input: SparepartInput, user: SessionUser): Promise<Sparepart> {
+  if (hasDatabaseUrl) {
+    const existing = await prisma.sparepart.findFirst({
+      where: { name: { equals: input.name, mode: "insensitive" } },
+    });
+    if (existing) {
+      throw new InventoryError(`Barang "${input.name}" sudah ada. Gunakan Stok Masuk untuk menambah jumlahnya.`);
+    }
+    const created = await prisma.$transaction(async (tx) => {
+      const part = await tx.sparepart.create({ data: input });
+      if (part.stock > 0) {
+        await tx.stockMovement.create({
+          data: {
+            itemId: part.id,
+            itemName: part.name,
+            type: "in",
+            qty: part.stock,
+            stockAfter: part.stock,
+            note: "Stok awal",
+            by: user.name,
+          },
+        });
+      }
+      return part;
+    });
+    return mapPart(created);
+  }
   if (items.some((i) => sameName(i.name, input.name)))
     throw new InventoryError(`Barang "${input.name}" sudah ada. Gunakan Stok Masuk untuk menambah jumlahnya.`);
   const item: Sparepart = { id: crypto.randomUUID(), ...input, updatedAt: now() };
@@ -117,7 +188,17 @@ export function createSparepart(input: SparepartInput, user: SessionUser): Spare
 }
 
 /** Ubah data master barang (stok tidak diubah di sini — pakai mutasi stok). */
-export function updateSparepart(id: string, input: Omit<SparepartInput, "stock">): Sparepart {
+export async function updateSparepart(id: string, input: Omit<SparepartInput, "stock">): Promise<Sparepart> {
+  if (hasDatabaseUrl) {
+    const current = await prisma.sparepart.findUnique({ where: { id } });
+    if (!current) throw new InventoryError("Barang tidak ditemukan. Mungkin sudah dihapus.");
+    const dup = await prisma.sparepart.findFirst({
+      where: { id: { not: id }, name: { equals: input.name, mode: "insensitive" } },
+    });
+    if (dup) throw new InventoryError(`Nama "${input.name}" sudah dipakai barang lain.`);
+    const updated = await prisma.sparepart.update({ where: { id }, data: input });
+    return mapPart(updated);
+  }
   const item = items.find((i) => i.id === id);
   if (!item) throw new InventoryError("Barang tidak ditemukan. Mungkin sudah dihapus.");
   if (items.some((i) => i.id !== id && sameName(i.name, input.name)))
@@ -126,17 +207,46 @@ export function updateSparepart(id: string, input: Omit<SparepartInput, "stock">
   return item;
 }
 
-export function adjustStock(
+export async function adjustStock(
   id: string,
   type: MovementType,
   qty: number,
   note: string,
   user: SessionUser
-): Sparepart {
-  const item = items.find((i) => i.id === id);
-  if (!item) throw new InventoryError("Barang tidak ditemukan. Mungkin sudah dihapus.");
+): Promise<Sparepart> {
   if (!Number.isSafeInteger(qty) || qty <= 0) throw new InventoryError("Jumlah harus bilangan bulat lebih dari 0.");
   if (qty > MAX_QTY) throw new InventoryError("Jumlah terlalu besar.");
+
+  if (hasDatabaseUrl) {
+    const updated = await prisma.$transaction(async (tx) => {
+      const item = await tx.sparepart.findUnique({ where: { id } });
+      if (!item) throw new InventoryError("Barang tidak ditemukan. Mungkin sudah dihapus.");
+      if (type === "out" && qty > item.stock) {
+        throw new InventoryError(`Stok tidak cukup. Sisa stok ${item.name}: ${item.stock}.`);
+      }
+      const nextStock = item.stock + (type === "in" ? qty : -qty);
+      const saved = await tx.sparepart.update({
+        where: { id },
+        data: { stock: nextStock },
+      });
+      await tx.stockMovement.create({
+        data: {
+          itemId: saved.id,
+          itemName: saved.name,
+          type,
+          qty,
+          stockAfter: nextStock,
+          note,
+          by: user.name,
+        },
+      });
+      return saved;
+    });
+    return mapPart(updated);
+  }
+
+  const item = items.find((i) => i.id === id);
+  if (!item) throw new InventoryError("Barang tidak ditemukan. Mungkin sudah dihapus.");
   if (type === "out" && qty > item.stock)
     throw new InventoryError(`Stok tidak cukup. Sisa stok ${item.name}: ${item.stock}.`);
   item.stock += type === "in" ? qty : -qty;
@@ -145,7 +255,11 @@ export function adjustStock(
   return item;
 }
 
-export function deleteSparepart(id: string): boolean {
+export async function deleteSparepart(id: string): Promise<boolean> {
+  if (hasDatabaseUrl) {
+    const res = await prisma.sparepart.deleteMany({ where: { id } });
+    return res.count > 0;
+  }
   const idx = items.findIndex((i) => i.id === id);
   if (idx === -1) return false;
   items.splice(idx, 1);

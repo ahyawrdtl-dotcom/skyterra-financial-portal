@@ -44,9 +44,9 @@ export async function saveSparepartAction(_prev: FormResult, formData: FormData)
 
     if (id) {
       const { stock: _ignored, ...rest } = v.value;
-      updateSparepart(id, rest);
+      await updateSparepart(id, rest);
     } else {
-      createSparepart(v.value, user);
+      await createSparepart(v.value, user);
     }
     refresh();
     return { status: "success", message: id ? "Data barang diperbarui." : `"${v.value.name}" ditambahkan.` };
@@ -66,7 +66,7 @@ export async function adjustStockAction(_prev: FormResult, formData: FormData): 
     if (!/^\d+$/.test(qtyRaw) || Number(qtyRaw) <= 0)
       return { status: "error", fieldErrors: { qty: "Jumlah harus bilangan bulat lebih dari 0." } };
 
-    const item = adjustStock(id, type, Number(qtyRaw), note, user);
+    const item = await adjustStock(id, type, Number(qtyRaw), note, user);
     refresh();
     return {
       status: "success",
@@ -80,7 +80,7 @@ export async function adjustStockAction(_prev: FormResult, formData: FormData): 
 export async function deleteSparepartAction(id: string): Promise<FormResult> {
   try {
     await requireManager();
-    if (typeof id !== "string" || !deleteSparepart(id))
+    if (typeof id !== "string" || !(await deleteSparepart(id)))
       return { status: "error", message: "Barang tidak ditemukan." };
     refresh();
     return { status: "success", message: "Barang dihapus." };
