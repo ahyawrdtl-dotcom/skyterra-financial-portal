@@ -245,7 +245,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
 
           {/* KPI Cards Perpajakan */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -264,7 +264,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -283,7 +283,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -302,7 +302,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+            <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -323,7 +323,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
           </div>
 
           {/* Rincian Transaksi Kena Pajak & Bebas Pajak */}
-          <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-bold text-gray-800">
                 Rincian Pendapatan Proyek
@@ -450,7 +450,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Form Input Simulasi */}
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-5">
+          <div className="lg:col-span-5 bg-white rounded-xl border border-gray-200/80 p-6 shadow-sm space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
                 <Calculator className="w-5 h-5 text-skyterra-cyan" />
@@ -560,7 +560,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
           </div>
 
           {/* Kartu Hasil Perhitungan */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-white rounded-xl border border-gray-200/80 p-6 shadow-sm flex flex-col justify-between">
             <div>
               <h2 className="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <Receipt className="w-5 h-5 text-emerald-600" />
@@ -632,7 +632,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
         </div>
 
         {/* Rekonsiliasi Pencairan & Selisih */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-5">
+        <div className="bg-white rounded-xl border border-gray-200/80 p-6 shadow-sm space-y-5">
           <div className="border-b border-gray-100 pb-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <ArrowRightLeft className="w-4 h-4 text-skyterra-cyan" />

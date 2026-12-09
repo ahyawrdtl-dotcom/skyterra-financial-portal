@@ -132,7 +132,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
         </div>
 
         {/* Baris Filter */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex flex-wrap items-center gap-4 text-xs">
+        <div className="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm flex flex-wrap items-center gap-4 text-xs">
           {/* Tipe Periode */}
           <div className="flex items-center gap-2">
             <span className="font-semibold text-gray-600">Rentang:</span>

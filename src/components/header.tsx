@@ -62,7 +62,7 @@ export default function Header({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari transaksi lalu tekan Enter..."
+          placeholder="Cari transaksi..."
           className="bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none w-full"
         />
       </form>
