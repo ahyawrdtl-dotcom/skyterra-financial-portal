@@ -162,7 +162,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               {/* Filter Waktu */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Periode:
+                  {t.tax.periodLabel}
                 </span>
                 <div className="flex bg-gray-100 p-0.5 rounded-lg text-xs font-semibold">
                   <button
@@ -171,7 +171,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                       periodFilter === "all" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    Semua Waktu
+                    {t.tax.allTime}
                   </button>
                   <button
                     onClick={() => setPeriodFilter("this_month")}
@@ -179,7 +179,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                       periodFilter === "this_month" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    Bulan Ini
+                    {t.tax.thisMonth}
                   </button>
                   <button
                     onClick={() => setPeriodFilter("this_year")}
@@ -187,7 +187,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                       periodFilter === "this_year" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    Tahun Ini
+                    {t.tax.thisYear}
                   </button>
                 </div>
               </div>
@@ -195,7 +195,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               {/* Filter Status Pajak */}
               <div className="flex items-center gap-2 border-l border-gray-200 pl-3">
                 <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                  Status:
+                  {t.tax.statusLabel}
                 </span>
                 <div className="flex bg-gray-100 p-0.5 rounded-lg text-xs font-semibold">
                   <button
@@ -204,7 +204,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                       taxFilter === "all" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    Semua ({incomeTransactions.length})
+                    {t.tax.all} ({incomeTransactions.length})
                   </button>
                   <button
                     onClick={() => setTaxFilter("taxable")}
@@ -212,7 +212,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                       taxFilter === "taxable" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    Kena Pajak ({taxableTransactions.length})
+                    {t.tax.taxable} ({taxableTransactions.length})
                   </button>
                   <button
                     onClick={() => setTaxFilter("exempt")}
@@ -220,7 +220,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                       taxFilter === "exempt" ? "bg-white text-gray-800 shadow-sm" : "text-gray-600 hover:text-gray-900"
                     }`}
                   >
-                    Bebas Pajak ({exemptTransactions.length})
+                    {t.tax.exempt} ({exemptTransactions.length})
                   </button>
                 </div>
               </div>
@@ -231,16 +231,16 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               <button
                 onClick={markAllExempt}
                 className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 font-semibold transition-colors"
-                title="Tandai semua transaksi sebagai proyek bebas pajak"
+                title={t.tax.setAllExempt}
               >
-                Set Semua Bebas Pajak
+                {t.tax.setAllExempt}
               </button>
               <button
                 onClick={markAllTaxable}
                 className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 font-semibold transition-colors"
-                title="Kembalikan semua transaksi ke status kena pajak"
+                title={t.tax.setAllTaxable}
               >
-                Set Semua Kena Pajak
+                {t.tax.setAllTaxable}
               </button>
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Dasar Pengenaan Pajak (DPP)
+                    {t.tax.dppTitle}
                   </p>
                   <p className="text-xl font-bold text-gray-900 mt-2">
                     {formatRupiah(totalDppKenaPajak)}
@@ -270,7 +270,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Estimasi PPh 23 (2%)
+                    {t.tax.pphTitle}
                   </p>
                   <p className="text-xl font-bold text-amber-600 mt-2">
                     {formatRupiah(estimasiPph23)}
@@ -289,7 +289,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Estimasi PPN 11%
+                    {t.tax.ppnTitle}
                   </p>
                   <p className="text-xl font-bold text-blue-600 mt-2">
                     {formatRupiah(estimasiPpn)}
@@ -308,7 +308,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Total Kas Bersih Riil
+                    {t.tax.netCashTitle}
                   </p>
                   <p className="text-xl font-bold text-emerald-600 mt-2">
                     {formatRupiah(kasBersihSetelahPajak)}
@@ -328,10 +328,10 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
           <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-bold text-gray-800">
-                Rincian Pendapatan Proyek
+                {t.tax.listTitle}
               </h2>
               <span className="text-xs font-medium text-gray-500">
-                Tarif standar: PPh 23 (2%) · PPN (11%)
+                {t.tax.defaultRates}
               </span>
             </div>
 
@@ -345,14 +345,14 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-xs text-gray-400 uppercase tracking-wider border-b border-gray-100">
-                      <th className="text-left py-3 px-3 font-semibold">Tanggal</th>
-                      <th className="text-left py-3 px-3 font-semibold">Deskripsi Proyek</th>
-                      <th className="text-left py-3 px-3 font-semibold">Divisi</th>
-                      <th className="text-center py-3 px-3 font-semibold">Status Pajak</th>
-                      <th className="text-right py-3 px-3 font-semibold">Nilai Proyek</th>
-                      <th className="text-right py-3 px-3 font-semibold">Est. PPh 23 (2%)</th>
-                      <th className="text-right py-3 px-3 font-semibold">Est. PPN (11%)</th>
-                      <th className="text-right py-3 px-3 font-semibold">Kas Bersih</th>
+                      <th className="text-left py-3 px-3 font-semibold">{t.tax.colDate}</th>
+                      <th className="text-left py-3 px-3 font-semibold">{t.tax.colDesc}</th>
+                      <th className="text-left py-3 px-3 font-semibold">{t.tax.colDiv}</th>
+                      <th className="text-center py-3 px-3 font-semibold">{t.tax.colStatus}</th>
+                      <th className="text-right py-3 px-3 font-semibold">{t.tax.colAmount}</th>
+                      <th className="text-right py-3 px-3 font-semibold">{t.tax.colPph}</th>
+                      <th className="text-right py-3 px-3 font-semibold">{t.tax.colPpn}</th>
+                      <th className="text-right py-3 px-3 font-semibold">{t.tax.colNet}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -638,7 +638,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
           <div className="border-b border-gray-100 pb-3">
             <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
               <ArrowRightLeft className="w-4 h-4 text-skyterra-cyan" />
-              Rekonsiliasi Pencairan & Selisih
+              {t.tax.reconTitle}
             </h2>
           </div>
 

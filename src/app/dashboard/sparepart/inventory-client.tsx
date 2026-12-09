@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 import { SPAREPART_CATEGORIES, type Sparepart, type StockMovement } from "@/lib/inventory-shared";
+import { usePreferences } from "@/components/preferences-provider";
 import {
   adjustStockAction,
   deleteSparepartAction,
@@ -324,6 +325,8 @@ export default function InventoryClient({
   const [editItem, setEditItem] = useState<Sparepart | null | undefined>(undefined); // undefined = tutup
   const [stockFor, setStockFor] = useState<{ item: Sparepart; type: "in" | "out" } | null>(null);
   const [toDelete, setToDelete] = useState<Sparepart | null>(null);
+  const { t } = usePreferences();
+  const sp = t.sparepart;
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [deleting, startDelete] = useTransition();
 
@@ -363,8 +366,8 @@ export default function InventoryClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Inventaris Sparepart</h1>
-        <p className="text-sm text-gray-500 mt-1">Stok suku cadang alat survei dan pemetaan geospasial.</p>
+        <h1 className="text-2xl font-bold text-gray-900">{sp.title}</h1>
+        <p className="text-sm text-gray-500 mt-1">{sp.subtitle}</p>
       </div>
 
       {notice && (
@@ -384,21 +387,21 @@ export default function InventoryClient({
           <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-rose-700">
-              {lowItems.length} barang di bawah batas minimum stok
+              {lowItems.length} {sp.lowBannerSuffix}
             </p>
             <p className="text-sm text-rose-600 mt-0.5">
               {lowItems
                 .slice(0, 4)
                 .map((i) => `${i.name} (${i.stock}/${i.minStock})`)
                 .join(", ")}
-              {lowItems.length > 4 && `, dan ${lowItems.length - 4} lainnya`}
+              {lowItems.length > 4 && `, +${lowItems.length - 4}`}
             </p>
           </div>
           <button
             onClick={() => setOnlyLow(true)}
             className="shrink-0 text-xs font-semibold text-rose-700 hover:underline"
           >
-            Tampilkan
+            {sp.showLow}
           </button>
         </div>
       )}
@@ -406,11 +409,11 @@ export default function InventoryClient({
       {/* Ringkasan */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { label: "Jenis Barang", value: `${items.length} item` },
-          { label: "Total Unit", value: `${totalUnits.toLocaleString("id-ID")} unit` },
-          { label: "Nilai Persediaan", value: formatRupiah(totalValue) },
+          { label: sp.itemTypes, value: `${items.length} item` },
+          { label: sp.totalUnits, value: `${totalUnits.toLocaleString("id-ID")} unit` },
+          { label: sp.inventoryValue, value: formatRupiah(totalValue) },
         ].map((c) => (
-          <div key={c.label} className="bg-white rounded-xl border border-gray-100 p-4">
+          <div key={c.label} className="bg-white rounded-xl border border-gray-200/80 p-4">
             <p className="text-xs text-gray-400 font-medium">{c.label}</p>
             <p className={`text-lg font-bold mt-0.5 ${items.length ? "text-gray-800" : "text-gray-300"}`}>{c.value}</p>
           </div>
@@ -418,17 +421,17 @@ export default function InventoryClient({
       </div>
 
       {/* Tabel */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+      <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
         {items.length === 0 ? (
           <div>
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
-              <h2 className="text-sm font-bold text-gray-700">Daftar Sparepart</h2>
+              <h2 className="text-sm font-bold text-gray-700">{sp.listTitle}</h2>
               {canManage && (
                 <button
                   onClick={() => setEditItem(null)}
                   className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-skyterra-cyan to-skyterra-blue text-white rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
                 >
-                  <Plus className="w-4 h-4" /> Tambah Barang
+                  <Plus className="w-4 h-4" /> {sp.addItem}
                 </button>
               )}
             </div>
@@ -436,11 +439,9 @@ export default function InventoryClient({
               <div className="mx-auto w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
                 <Package className="w-6 h-6 text-gray-300" />
               </div>
-              <p className="mt-4 text-sm font-semibold text-gray-700">Belum ada sparepart</p>
+              <p className="mt-4 text-sm font-semibold text-gray-700">{sp.emptyTitle}</p>
               <p className="mt-1 text-sm text-gray-400 max-w-sm mx-auto">
-                {canManage
-                  ? "Tambahkan barang pertama untuk mulai memantau stok suku cadang."
-                  : "Data akan tampil setelah Manajer Divisi atau Super Admin menambahkan barang."}
+                {canManage ? sp.emptyWriter : sp.emptyViewer}
               </p>
             </div>
           </div>
@@ -454,7 +455,7 @@ export default function InventoryClient({
                   aria-label="Filter kategori"
                   className="border border-gray-200 rounded-lg px-3 py-2 text-xs font-semibold text-gray-600 bg-white"
                 >
-                  <option value="all">Semua kategori</option>
+                  <option value="all">{sp.allCategories}</option>
                   {SPAREPART_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -463,9 +464,9 @@ export default function InventoryClient({
                 </select>
                 <label className="flex items-center gap-2 text-xs font-semibold text-gray-600 px-2 select-none">
                   <input type="checkbox" checked={onlyLow} onChange={(e) => setOnlyLow(e.target.checked)} className="rounded border-gray-300" />
-                  Hanya stok menipis
+                  {sp.onlyLow}
                 </label>
-                <span className="text-xs text-gray-400">{filtered.length} barang</span>
+                <span className="text-xs text-gray-400">{filtered.length} {sp.itemSuffix}</span>
               </div>
               <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                 <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 w-full sm:w-72">

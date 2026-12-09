@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 import { categories, divisions, type Transaction } from "@/lib/mock-data";
+import { usePreferences } from "@/components/preferences-provider";
 import {
   addTransactionAction,
   deleteTransactionsAction,
@@ -378,6 +379,8 @@ export default function CashflowClient({
   lockedDivision: string | null;
   initialQuery?: string;
 }) {
+  const { t } = usePreferences();
+  const c = t.cashflow;
   const [showAddModal, setShowAddModal] = useState(false);
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [filterType, setFilterType] = useState<"all" | "income" | "expense">("all");
@@ -451,10 +454,10 @@ export default function CashflowClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Arus Kas</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{c.title}</h1>
         <p className="text-sm text-gray-500 mt-1">
-          Kelola transaksi pemasukan dan pengeluaran harian perusahaan.
-          {lockedDivision && <> Menampilkan data {lockedDivision}.</>}
+          {c.subtitle}
+          {lockedDivision && <> {c.showingDiv} {lockedDivision}.</>}
         </p>
       </div>
 
@@ -471,38 +474,38 @@ export default function CashflowClient({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
-          { label: "Total Pemasukan", value: totalIncome, color: "text-emerald-600", bg: "bg-emerald-50", icon: <ArrowUpRight className="w-5 h-5 text-emerald-500" /> },
-          { label: "Total Pengeluaran", value: totalExpense, color: "text-rose-500", bg: "bg-rose-50", icon: <ArrowDownRight className="w-5 h-5 text-rose-500" /> },
-          { label: "Saldo Bersih", value: totalIncome - totalExpense, color: "text-gray-800", bg: "bg-skyterra-cyan/10", icon: <ArrowUpRight className="w-5 h-5 text-skyterra-cyan" /> },
-        ].map((c) => (
-          <div key={c.label} className="bg-white rounded-xl border border-gray-100 p-4 flex items-center gap-4">
-            <div className={`w-10 h-10 rounded-lg ${c.bg} flex items-center justify-center`}>{c.icon}</div>
+          { label: c.totalIncome, value: totalIncome, color: "text-emerald-600", bg: "bg-emerald-50", icon: <ArrowUpRight className="w-5 h-5 text-emerald-500" /> },
+          { label: c.totalExpense, value: totalExpense, color: "text-rose-500", bg: "bg-rose-50", icon: <ArrowDownRight className="w-5 h-5 text-rose-500" /> },
+          { label: c.netBalance, value: totalIncome - totalExpense, color: "text-gray-800", bg: "bg-skyterra-cyan/10", icon: <ArrowUpRight className="w-5 h-5 text-skyterra-cyan" /> },
+        ].map((card) => (
+          <div key={card.label} className="bg-white rounded-xl border border-gray-200/80 p-4 flex items-center gap-4">
+            <div className={`w-10 h-10 rounded-lg ${card.bg} flex items-center justify-center`}>{card.icon}</div>
             <div>
-              <p className="text-xs text-gray-400 font-medium">{c.label}</p>
-              <p className={`text-lg font-bold ${isEmpty ? "text-gray-300" : c.color}`}>{formatRupiah(c.value)}</p>
+              <p className="text-xs text-gray-400 font-medium">{card.label}</p>
+              <p className={`text-lg font-bold ${isEmpty ? "text-gray-300" : card.color}`}>{formatRupiah(card.value)}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm">
+      <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
         {isEmpty ? (
           <div>
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
-              <h2 className="text-sm font-bold text-gray-700">Daftar Transaksi</h2>
+              <h2 className="text-sm font-bold text-gray-700">{c.listTitle}</h2>
               {canWrite && (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setShowBulkModal(true)}
                     className="flex items-center gap-2 px-3.5 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                   >
-                    <Upload className="w-4 h-4" /> Bulk Upload
+                    <Upload className="w-4 h-4" /> {c.bulkUpload}
                   </button>
                   <button
                     onClick={() => setShowAddModal(true)}
                     className="flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-skyterra-cyan to-skyterra-blue text-white rounded-xl text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
                   >
-                    <Plus className="w-4 h-4" /> Tambah Transaksi
+                    <Plus className="w-4 h-4" /> {c.addTrx}
                   </button>
                 </div>
               )}
@@ -511,11 +514,9 @@ export default function CashflowClient({
               <div className="mx-auto w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center">
                 <FileSpreadsheet className="w-6 h-6 text-gray-300" />
               </div>
-              <p className="mt-4 text-sm font-semibold text-gray-700">Belum ada transaksi</p>
+              <p className="mt-4 text-sm font-semibold text-gray-700">{c.emptyTitle}</p>
               <p className="mt-1 text-sm text-gray-400 max-w-sm mx-auto">
-                {canWrite
-                  ? "Upload file Excel/CSV atau tambahkan transaksi satu per satu untuk mulai mencatat arus kas."
-                  : "Transaksi akan tampil di sini setelah Manajer Divisi atau Super Admin mencatatnya."}
+                {canWrite ? c.emptyWriter : c.emptyViewer}
               </p>
             </div>
           </div>
@@ -525,25 +526,25 @@ export default function CashflowClient({
               <div className="flex items-center gap-2 flex-wrap">
                 <Filter className="w-4 h-4 text-gray-400" />
                 <div className="flex bg-gray-100 rounded-lg p-0.5">
-                  {(["all", "income", "expense"] as const).map((t) => (
+                  {(["all", "income", "expense"] as const).map((ft) => (
                     <button
-                      key={t}
-                      onClick={() => setFilterType(t)}
+                      key={ft}
+                      onClick={() => setFilterType(ft)}
                       className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
-                        filterType === t ? "bg-white text-gray-800 shadow-sm" : "text-gray-500 hover:text-gray-700"
+                        filterType === ft ? "bg-white text-gray-800 shadow-sm" : "text-gray-500 hover:text-gray-700"
                       }`}
                     >
-                      {t === "all" ? "Semua" : t === "income" ? "Pemasukan" : "Pengeluaran"}
+                      {ft === "all" ? c.all : ft === "income" ? c.income : c.expense}
                     </button>
                   ))}
                 </div>
-                <span className="text-xs text-gray-400 ml-1">{filtered.length} transaksi</span>
+                <span className="text-xs text-gray-400 ml-1">{filtered.length} {c.countLabel}</span>
                 {canWrite && selected.size > 0 && (
                   <button
                     onClick={() => setToDelete(Array.from(selected))}
                     className="ml-2 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" /> Hapus {selected.size} terpilih
+                    <Trash2 className="w-3.5 h-3.5" /> {c.deleteSelected} {selected.size} {c.selectedSuffix}
                   </button>
                 )}
               </div>
@@ -552,7 +553,7 @@ export default function CashflowClient({
                   <Search className="w-4 h-4 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="Cari transaksi..."
+                    placeholder={c.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none w-full"
@@ -564,13 +565,13 @@ export default function CashflowClient({
                       onClick={() => setShowBulkModal(true)}
                       className="flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                     >
-                      <Upload className="w-4 h-4" /> Bulk Upload
+                      <Upload className="w-4 h-4" /> {c.bulkUpload}
                     </button>
                     <button
                       onClick={() => setShowAddModal(true)}
                       className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-skyterra-cyan to-skyterra-blue text-white rounded-xl text-xs font-semibold hover:opacity-90 transition-opacity shadow-sm"
                     >
-                      <Plus className="w-4 h-4" /> Tambah Transaksi
+                      <Plus className="w-4 h-4" /> {c.addTrx}
                     </button>
                   </div>
                 )}
@@ -592,12 +593,12 @@ export default function CashflowClient({
                         />
                       </th>
                     )}
-                    <th className="text-left py-3 px-3 font-semibold">Tanggal</th>
-                    <th className="text-left py-3 px-3 font-semibold">Keterangan</th>
-                    <th className="text-left py-3 px-3 font-semibold">Divisi</th>
-                    <th className="text-left py-3 px-3 font-semibold">Kategori</th>
-                    <th className="text-left py-3 px-3 font-semibold">Jenis</th>
-                    <th className="text-right py-3 px-3 font-semibold">Jumlah</th>
+                    <th className="text-left py-3 px-3 font-semibold">{c.colDate}</th>
+                    <th className="text-left py-3 px-3 font-semibold">{c.colDesc}</th>
+                    <th className="text-left py-3 px-3 font-semibold">{c.colDiv}</th>
+                    <th className="text-left py-3 px-3 font-semibold">{c.colCat}</th>
+                    <th className="text-left py-3 px-3 font-semibold">{c.colType}</th>
+                    <th className="text-right py-3 px-3 font-semibold">{c.colAmount}</th>
                     {canWrite && <th className="w-12 py-3 px-3"><span className="sr-only">Aksi</span></th>}
                   </tr>
                 </thead>

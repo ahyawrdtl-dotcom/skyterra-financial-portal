@@ -160,7 +160,7 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
           <div>
             <h2 className="text-base font-bold text-gray-900">{t.pages.settingsUsersTitle}</h2>
-            <p className="text-xs text-gray-500">{users.length} akun terdaftar</p>
+            <p className="text-xs text-gray-500">{users.length} {t.pages.settingsRegistered}</p>
           </div>
 
           <button
@@ -268,7 +268,7 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
         <section className="lg:col-span-7 bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
           <div className="flex items-center gap-2.5 mb-4">
             <Shield className="w-5 h-5 text-skyterra-cyan" />
-            <h2 className="text-base font-bold text-gray-900">Matriks Hak Akses (RBAC)</h2>
+            <h2 className="text-base font-bold text-gray-900">{t.pages.settingsMatrixTitle}</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -299,7 +299,7 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
           <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div className="flex items-center gap-2.5 mb-3">
               <Building2 className="w-5 h-5 text-skyterra-cyan" />
-              <h2 className="text-base font-bold text-gray-900">Divisi Operasional Aktif</h2>
+              <h2 className="text-base font-bold text-gray-900">{t.pages.settingsDivisionsTitle}</h2>
             </div>
             <ul className="space-y-2">
               {divisions.map((d) => (
@@ -317,7 +317,7 @@ export default function SettingsClient({ users, currentUserId }: SettingsClientP
           <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm p-6">
             <div className="flex items-center gap-2.5 mb-3">
               <Tag className="w-5 h-5 text-skyterra-cyan" />
-              <h2 className="text-base font-bold text-gray-900">Kategori & Tarif Default</h2>
+              <h2 className="text-base font-bold text-gray-900">{t.pages.settingsMasterTitle}</h2>
             </div>
             <div className="flex flex-wrap gap-1.5 mb-4">
               {categories.map((c) => (

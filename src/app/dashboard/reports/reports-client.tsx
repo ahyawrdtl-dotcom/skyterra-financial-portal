@@ -137,7 +137,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
         <div className="bg-white rounded-xl border border-gray-200/80 p-4 shadow-sm flex flex-wrap items-center gap-4 text-xs">
           {/* Tipe Periode */}
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-gray-600">Rentang:</span>
+            <span className="font-semibold text-gray-600">{t.reports.rangeLabel}</span>
             <div className="flex bg-gray-100 p-0.5 rounded-lg font-semibold">
               <button
                 onClick={() => setPeriodType("monthly")}
@@ -145,7 +145,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
                   periodType === "monthly" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
                 }`}
               >
-                Bulanan
+                {t.reports.monthly}
               </button>
               <button
                 onClick={() => setPeriodType("quarterly")}
@@ -153,7 +153,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
                   periodType === "quarterly" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
                 }`}
               >
-                Kuartalan
+                {t.reports.quarterly}
               </button>
               <button
                 onClick={() => setPeriodType("yearly")}
@@ -161,7 +161,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
                   periodType === "yearly" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
                 }`}
               >
-                Tahunan
+                {t.reports.yearly}
               </button>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function ReportsClient({ transactions, user }: ReportsClientProps
           {/* Pemilihan Bulan (jika Bulanan) */}
           {periodType === "monthly" && (
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-gray-600">Bulan:</span>
+              <span className="font-semibold text-gray-600">{t.reports.monthLabel}</span>
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
