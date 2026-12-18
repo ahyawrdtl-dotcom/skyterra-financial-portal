@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   ArrowRightLeft,
   CheckCircle,
+  Printer,
 } from "lucide-react";
 import { formatRupiah, formatTanggal } from "@/lib/utils";
 import type { Transaction } from "@/lib/mock-data";
@@ -32,6 +33,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
   const [activeTab, setActiveTab] = useState<"rekap" | "simulasi">("rekap");
   const [periodFilter, setPeriodFilter] = useState<"all" | "this_month" | "this_year">("all");
   const [taxFilter, setTaxFilter] = useState<"all" | "taxable" | "exempt">("all");
+  const [printYear, setPrintYear] = useState<number>(new Date().getFullYear());
 
   // State untuk menandai transaksi mana saja yang dibebaskan dari pajak
   const [exemptIds, setExemptIds] = useState<Set<string>>(new Set());
@@ -121,15 +123,46 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">{t.pages.taxTitle}</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          {t.pages.taxSubtitle}
-        </p>
+      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{t.pages.taxTitle}</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            {t.pages.taxSubtitle}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <select
+            aria-label="Pilih tahun pajak"
+            value={printYear}
+            onChange={(e) => setPrintYear(Number(e.target.value))}
+            className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 bg-white focus:outline-none"
+          >
+            {Array.from(
+              new Set([
+                new Date().getFullYear(),
+                ...transactions.map((tr) => Number(tr.date.slice(0, 4))).filter(Boolean),
+              ])
+            )
+              .sort((a, b) => b - a)
+              .map((yr) => (
+                <option key={yr} value={yr}>
+                  Tahun {yr}
+                </option>
+              ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-skyterra-cyan to-skyterra-blue text-white rounded-xl text-xs sm:text-sm font-semibold hover:opacity-90 shadow-sm transition-all"
+          >
+            <Printer className="w-4 h-4" />
+            Cetak / Unduh Pajak 1 Tahun
+          </button>
+        </div>
       </div>
 
       {/* Tabs Navigasi */}
-      <div className="flex border-b border-gray-200 gap-4">
+      <div className="no-print flex border-b border-gray-200 gap-4">
         <button
           onClick={() => setActiveTab("rekap")}
           className={`pb-3 text-sm font-semibold transition-all border-b-2 flex items-center gap-2 ${
@@ -155,7 +188,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
       </div>
 
       {activeTab === "rekap" ? (
-        <div className="space-y-6">
+        <div className="no-print space-y-6">
           {/* Filter Periode & Status Pajak */}
           <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -449,7 +482,7 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
         </div>
       ) : (
         /* Tab 2: Kalkulator Simulasi Kontrak / Invoice */
-        <div className="space-y-6">
+        <div className="no-print space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Form Input Simulasi */}
           <div className="lg:col-span-5 bg-white rounded-xl border border-gray-200/80 p-6 shadow-sm space-y-5">
@@ -797,6 +830,99 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
         </div>
         </div>
       )}
+
+      {/* Dokumen Cetak Pajak Tahunan (Hanya muncul saat Print / Unduh PDF) */}
+      <div className="hidden print:block printable-document bg-white text-black p-4">
+        {(() => {
+          const yearRows = transactions.filter(
+            (tr) => tr.type === "income" && tr.date.startsWith(String(printYear))
+          );
+          const yrTaxable = yearRows.filter((tr) => !exemptIds.has(tr.id));
+          const yrDpp = yrTaxable.reduce((s, tr) => s + tr.amount, 0);
+          const yrTotal = yearRows.reduce((s, tr) => s + tr.amount, 0);
+          const yrPph = Math.round(yrDpp * 0.02);
+          const yrPpn = Math.round(yrDpp * 0.11);
+          const yrNet = yrTotal - yrPph;
+
+          return (
+            <div className="space-y-5">
+              <div className="border-b-2 border-gray-800 pb-3 flex justify-between items-start">
+                <div>
+                  <h2 className="text-lg font-bold tracking-wide text-gray-900">
+                    PT SKYTERRA NUSANTARA
+                  </h2>
+                  <p className="text-xs text-gray-600">
+                    Laporan Rekapitulasi Perpajakan Tahunan (Tahun {printYear})
+                  </p>
+                </div>
+                <div className="text-right text-xs text-gray-600">
+                  <p>Dicetak oleh: {user.name}</p>
+                  <p>{formatTanggal(new Date())}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 gap-3 text-xs border border-gray-300 p-3 rounded">
+                <div>
+                  <p className="text-gray-500">Total DPP Kena Pajak</p>
+                  <p className="font-bold text-sm">{formatRupiah(yrDpp)}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500">Estimasi PPh 23 (2%)</p>
+                  <p className="font-bold text-sm">{formatRupiah(yrPph)}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500">Estimasi PPN (11%)</p>
+                  <p className="font-bold text-sm">{formatRupiah(yrPpn)}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500">Kas Bersih Tahunan</p>
+                  <p className="font-bold text-sm">{formatRupiah(yrNet)}</p>
+                </div>
+              </div>
+
+              <table className="w-full text-xs border border-gray-300">
+                <thead className="bg-gray-100 border-b border-gray-300">
+                  <tr>
+                    <th className="py-2 px-2 text-left">Tanggal</th>
+                    <th className="py-2 px-2 text-left">Deskripsi Proyek</th>
+                    <th className="py-2 px-2 text-left">Divisi</th>
+                    <th className="py-2 px-2 text-center">Status</th>
+                    <th className="py-2 px-2 text-right">Nilai</th>
+                    <th className="py-2 px-2 text-right">PPh 23</th>
+                    <th className="py-2 px-2 text-right">PPN 11%</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {yearRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-4 text-center text-gray-500">
+                        Tidak ada transaksi pendapatan pada tahun {printYear}.
+                      </td>
+                    </tr>
+                  ) : (
+                    yearRows.map((tr) => {
+                      const ex = exemptIds.has(tr.id);
+                      const pph = ex ? 0 : Math.round(tr.amount * 0.02);
+                      const ppn = ex ? 0 : Math.round(tr.amount * 0.11);
+                      return (
+                        <tr key={tr.id} className="border-b border-gray-200">
+                          <td className="py-1.5 px-2 whitespace-nowrap">{formatTanggal(tr.date)}</td>
+                          <td className="py-1.5 px-2">{tr.description}</td>
+                          <td className="py-1.5 px-2 whitespace-nowrap">{tr.division}</td>
+                          <td className="py-1.5 px-2 text-center">{ex ? "Bebas Pajak" : "Kena Pajak"}</td>
+                          <td className="py-1.5 px-2 text-right">{formatRupiah(tr.amount)}</td>
+                          <td className="py-1.5 px-2 text-right">{formatRupiah(pph)}</td>
+                          <td className="py-1.5 px-2 text-right">{formatRupiah(ppn)}</td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
+      </div>
     </div>
   );
 }

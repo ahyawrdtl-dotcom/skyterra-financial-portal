@@ -1,11 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
   Building2,
+  CalendarCheck2,
   FileSpreadsheet,
   FileText,
   Package,
@@ -26,6 +28,7 @@ interface DashboardClientProps {
   expenseChange: string | null;
   chartData: { month: string; income: number; expense: number }[];
   divisionSummary: { division: string; income: number; expense: number; balance: number }[];
+  transactions: Transaction[];
   recent: Transaction[];
   isEmpty: boolean;
   totalStockUnits: number;
@@ -33,14 +36,20 @@ interface DashboardClientProps {
   lowStockCount: number;
 }
 
+const MONTH_LABELS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const MONTH_LABELS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+type TrendFilter = "1m" | "2m" | "3m" | "4m" | "5m" | "6m" | "Q1" | "Q2" | "Q3" | "Q4";
+
 export default function DashboardClient({
   balance,
   incomeNow,
   expenseNow,
   incomeChange,
   expenseChange,
-  chartData,
+  chartData: _defaultChartData,
   divisionSummary,
+  transactions,
   recent,
   isEmpty,
   totalStockUnits,
@@ -49,6 +58,65 @@ export default function DashboardClient({
 }: DashboardClientProps) {
   const { lang, t } = usePreferences();
   const d = t.dashboard;
+  const monthLabels = lang === "en" ? MONTH_LABELS_EN : MONTH_LABELS_ID;
+
+  const currentYear = new Date().getFullYear();
+  const availableYears = useMemo(() => {
+    const yrs = new Set<number>([currentYear]);
+    transactions.forEach((tr) => {
+      const y = Number(tr.date.slice(0, 4));
+      if (y) yrs.add(y);
+    });
+    return Array.from(yrs).sort((a, b) => b - a);
+  }, [transactions, currentYear]);
+
+  const [trendFilter, setTrendFilter] = useState<TrendFilter>("6m");
+  const [trackerYear, setTrackerYear] = useState<number>(currentYear);
+
+  const filteredChartData = useMemo(() => {
+    const sumMonth = (ym: string, type: "income" | "expense") =>
+      transactions
+        .filter((tr) => tr.type === type && tr.date.startsWith(ym))
+        .reduce((s, tr) => s + tr.amount, 0);
+
+    if (trendFilter.startsWith("Q")) {
+      const q = Number(trendFilter.slice(1));
+      const startMonth = (q - 1) * 3 + 1;
+      return [0, 1, 2].map((offset) => {
+        const m = startMonth + offset;
+        const ym = `${trackerYear}-${String(m).padStart(2, "0")}`;
+        return {
+          month: monthLabels[m - 1],
+          income: sumMonth(ym, "income"),
+          expense: sumMonth(ym, "expense"),
+        };
+      });
+    }
+
+    const monthsCount = Number(trendFilter.replace("m", "")) || 6;
+    const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+    return Array.from({ length: monthsCount }, (_, i) => {
+      const dt = new Date(now.getFullYear(), now.getMonth() - (monthsCount - 1 - i), 1);
+      const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+      return {
+        month: monthLabels[dt.getMonth()],
+        income: sumMonth(ym, "income"),
+        expense: sumMonth(ym, "expense"),
+      };
+    });
+  }, [transactions, trendFilter, trackerYear, monthLabels]);
+
+  const monthlyPayments = useMemo(() => {
+    return monthLabels.map((label, idx) => {
+      const ym = `${trackerYear}-${String(idx + 1).padStart(2, "0")}`;
+      const rows = transactions.filter((tr) => tr.type === "income" && tr.date.startsWith(ym));
+      const total = rows.reduce((s, tr) => s + tr.amount, 0);
+      return { month: label, count: rows.length, total };
+    });
+  }, [transactions, trackerYear, monthLabels]);
+
+  const maxMonthlyPayment = Math.max(...monthlyPayments.map((m) => m.total), 1);
+  const totalYearlyPayments = monthlyPayments.reduce((s, m) => s + m.total, 0);
 
   const secondaryKpis = [
     {
@@ -212,21 +280,40 @@ export default function DashboardClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 className="text-sm font-bold text-gray-800">{d.chartTitle}</h2>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-skyterra-cyan" />
-                <span className="text-xs text-gray-500">{d.income}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                <span className="text-xs text-gray-500">{d.expense}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                aria-label="Filter tren arus kas"
+                value={trendFilter}
+                onChange={(e) => setTrendFilter(e.target.value as TrendFilter)}
+                className="border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-skyterra-cyan/30"
+              >
+                <option value="1m">{lang === "en" ? "1 Month" : "1 Bulan"}</option>
+                <option value="2m">{lang === "en" ? "2 Months" : "2 Bulan"}</option>
+                <option value="3m">{lang === "en" ? "3 Months" : "3 Bulan"}</option>
+                <option value="4m">{lang === "en" ? "4 Months" : "4 Bulan"}</option>
+                <option value="5m">{lang === "en" ? "5 Months" : "5 Bulan"}</option>
+                <option value="6m">{lang === "en" ? "6 Months" : "6 Bulan"}</option>
+                <option value="Q1">{lang === "en" ? "Quarter 1 (Jan–Mar)" : "Kuartal 1 (Jan–Mar)"}</option>
+                <option value="Q2">{lang === "en" ? "Quarter 2 (Apr–Jun)" : "Kuartal 2 (Apr–Jun)"}</option>
+                <option value="Q3">{lang === "en" ? "Quarter 3 (Jul–Sep)" : "Kuartal 3 (Jul–Sep)"}</option>
+                <option value="Q4">{lang === "en" ? "Quarter 4 (Oct–Dec)" : "Kuartal 4 (Okt–Des)"}</option>
+              </select>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-skyterra-cyan" />
+                  <span className="text-xs text-gray-500">{d.income}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                  <span className="text-xs text-gray-500">{d.expense}</span>
+                </div>
               </div>
             </div>
           </div>
           <div className="h-72 relative">
-            <CashflowChart data={chartData} />
+            <CashflowChart data={filteredChartData} />
             {isEmpty && (
               <p className="absolute inset-0 flex items-center justify-center text-sm text-gray-400">
                 {d.noChartData}
@@ -265,6 +352,78 @@ export default function DashboardClient({
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Tracker Pembayaran Bulanan */}
+      <div className="bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <CalendarCheck2 className="w-4 h-4 text-skyterra-cyan" />
+            <h2 className="text-sm font-bold text-gray-800">
+              {lang === "en" ? "Monthly Payment Tracker" : "Tracker Pembayaran Bulanan"}
+            </h2>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-gray-500">
+              {lang === "en" ? "Year Total:" : "Total Tahun:"}{" "}
+              <strong className="text-emerald-600">{formatRupiah(totalYearlyPayments)}</strong>
+            </span>
+            <select
+              aria-label="Tahun tracker pembayaran"
+              value={trackerYear}
+              onChange={(e) => setTrackerYear(Number(e.target.value))}
+              className="border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-skyterra-cyan/30"
+            >
+              {availableYears.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {monthlyPayments.map((item) => {
+            const pct = item.total > 0 ? Math.max(8, Math.round((item.total / maxMonthlyPayment) * 100)) : 0;
+            return (
+              <div
+                key={item.month}
+                className="p-3 rounded-xl bg-gray-50/80 border border-gray-200/60 flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-gray-800">{item.month}</span>
+                  <span
+                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                      item.total > 0
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-gray-100 text-gray-400"
+                    }`}
+                  >
+                    {item.count > 0
+                      ? `${item.count}x`
+                      : lang === "en"
+                      ? "Empty"
+                      : "Kosong"}
+                  </span>
+                </div>
+                <p
+                  className={`text-xs font-bold tabular-nums truncate ${
+                    item.total > 0 ? "text-emerald-600" : "text-gray-400"
+                  }`}
+                >
+                  {formatRupiah(item.total)}
+                </p>
+                <div className="h-1.5 w-full rounded-full bg-gray-200/70 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-skyterra-cyan transition-all"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

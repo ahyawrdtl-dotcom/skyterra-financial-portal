@@ -64,6 +64,7 @@ export default async function DashboardPage() {
       expenseChange={pctChange(expenseNow, sum("expense", lastMonth))}
       chartData={chartData}
       divisionSummary={divisionSummary}
+      transactions={trx}
       recent={trx.slice(0, 5)}
       isEmpty={trx.length === 0}
       totalStockUnits={totalStockUnits}
