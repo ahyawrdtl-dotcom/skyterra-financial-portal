@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Calculator,
   Percent,
@@ -26,11 +26,16 @@ import { usePreferences } from "@/components/preferences-provider";
 interface TaxClientProps {
   transactions: Transaction[];
   user: SessionUser;
+  initialTab?: "rekap" | "simulasi";
 }
 
-export default function TaxClient({ transactions, user }: TaxClientProps) {
+export default function TaxClient({ transactions, user, initialTab = "rekap" }: TaxClientProps) {
   const { t } = usePreferences();
-  const [activeTab, setActiveTab] = useState<"rekap" | "simulasi">("rekap");
+  const [activeTab, setActiveTab] = useState<"rekap" | "simulasi">(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   const [periodFilter, setPeriodFilter] = useState<"all" | "this_month" | "this_year">("all");
   const [taxFilter, setTaxFilter] = useState<"all" | "taxable" | "exempt">("all");
   const [printYear, setPrintYear] = useState<number>(new Date().getFullYear());
@@ -125,7 +130,9 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
       {/* Header */}
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t.pages.taxTitle}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {activeTab === "rekap" ? t.pages.taxTabRecap : t.pages.taxTabSim}
+          </h1>
           <p className="text-sm text-gray-500 mt-1">
             {t.pages.taxSubtitle}
           </p>
@@ -159,32 +166,6 @@ export default function TaxClient({ transactions, user }: TaxClientProps) {
             Cetak / Unduh Pajak 1 Tahun
           </button>
         </div>
-      </div>
-
-      {/* Tabs Navigasi */}
-      <div className="no-print flex border-b border-gray-200 gap-4">
-        <button
-          onClick={() => setActiveTab("rekap")}
-          className={`pb-3 text-sm font-semibold transition-all border-b-2 flex items-center gap-2 ${
-            activeTab === "rekap"
-              ? "border-skyterra-cyan text-skyterra-cyan"
-              : "border-transparent text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          <Scale className="w-4 h-4" />
-          {t.pages.taxTabRecap}
-        </button>
-        <button
-          onClick={() => setActiveTab("simulasi")}
-          className={`pb-3 text-sm font-semibold transition-all border-b-2 flex items-center gap-2 ${
-            activeTab === "simulasi"
-              ? "border-skyterra-cyan text-skyterra-cyan"
-              : "border-transparent text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          <Calculator className="w-4 h-4" />
-          {t.pages.taxTabSim}
-        </button>
       </div>
 
       {activeTab === "rekap" ? (

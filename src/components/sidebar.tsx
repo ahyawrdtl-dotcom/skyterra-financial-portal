@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -10,10 +10,12 @@ import {
   FileText,
   Settings,
   LogOut,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Globe,
   UserCircle,
+  Scale,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -23,8 +25,11 @@ import { usePreferences } from "@/components/preferences-provider";
 
 export default function Sidebar({ role }: { role: Role }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [collapsed, setCollapsed] = useState(false);
+  const [taxExpanded, setTaxExpanded] = useState(pathname.startsWith("/dashboard/tax"));
   const { t } = usePreferences();
+  const activeTaxTab = searchParams.get("tab") === "simulasi" ? "simulasi" : "rekap";
 
   const menuItems = [
     {
@@ -92,10 +97,78 @@ export default function Sidebar({ role }: { role: Role }) {
             )}
             <ul className="space-y-1">
               {group.items.map((item) => {
+                const isTaxItem = item.href === "/dashboard/tax";
                 const isActive =
                   pathname === item.href ||
                   (item.href !== "/dashboard" &&
                     pathname.startsWith(item.href));
+
+                if (isTaxItem && !collapsed) {
+                  return (
+                    <li key={item.href}>
+                      <button
+                        type="button"
+                        onClick={() => setTaxExpanded((prev) => !prev)}
+                        className={cn(
+                          "w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+                          isActive
+                            ? "bg-skyterra-cyan/15 text-skyterra-cyan"
+                            : "text-gray-400 hover:text-white hover:bg-white/5"
+                        )}
+                      >
+                        <span className="flex items-center gap-3">
+                          <item.icon
+                            className={cn(
+                              "w-5 h-5 shrink-0",
+                              isActive ? "text-skyterra-cyan" : "text-gray-500"
+                            )}
+                          />
+                          <span>{item.name}</span>
+                        </span>
+                        <ChevronDown
+                          className={cn(
+                            "w-4 h-4 transition-transform duration-200",
+                            taxExpanded ? "rotate-180" : ""
+                          )}
+                        />
+                      </button>
+
+                      {taxExpanded && (
+                        <ul className="mt-1 ml-4 pl-3 border-l border-white/10 space-y-1">
+                          <li>
+                            <Link
+                              href="/dashboard/tax?tab=rekap"
+                              className={cn(
+                                "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors",
+                                isActive && activeTaxTab === "rekap"
+                                  ? "text-skyterra-cyan bg-skyterra-cyan/10"
+                                  : "text-gray-400 hover:text-white hover:bg-white/5"
+                              )}
+                            >
+                              <Scale className="w-3.5 h-3.5 shrink-0" />
+                              <span>{t.pages.taxTabRecap}</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/dashboard/tax?tab=simulasi"
+                              className={cn(
+                                "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors",
+                                isActive && activeTaxTab === "simulasi"
+                                  ? "text-skyterra-cyan bg-skyterra-cyan/10"
+                                  : "text-gray-400 hover:text-white hover:bg-white/5"
+                              )}
+                            >
+                              <Calculator className="w-3.5 h-3.5 shrink-0" />
+                              <span>{t.pages.taxTabSim}</span>
+                            </Link>
+                          </li>
+                        </ul>
+                      )}
+                    </li>
+                  );
+                }
+
                 return (
                   <li key={item.href}>
                     <Link
