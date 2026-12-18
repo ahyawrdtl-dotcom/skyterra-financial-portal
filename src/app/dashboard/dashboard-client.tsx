@@ -39,7 +39,7 @@ interface DashboardClientProps {
 const MONTH_LABELS_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const MONTH_LABELS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-type TrendFilter = "1m" | "2m" | "3m" | "4m" | "5m" | "6m" | "Q1" | "Q2" | "Q3" | "Q4";
+type TrendFilter = "1m" | "2m" | "3m" | "4m" | "5m" | "6m" | "1y" | "Q1" | "Q2" | "Q3" | "Q4";
 
 export default function DashboardClient({
   balance,
@@ -78,6 +78,17 @@ export default function DashboardClient({
       transactions
         .filter((tr) => tr.type === type && tr.date.startsWith(ym))
         .reduce((s, tr) => s + tr.amount, 0);
+
+    if (trendFilter === "1y") {
+      return monthLabels.map((label, idx) => {
+        const ym = `${trackerYear}-${String(idx + 1).padStart(2, "0")}`;
+        return {
+          month: label,
+          income: sumMonth(ym, "income"),
+          expense: sumMonth(ym, "expense"),
+        };
+      });
+    }
 
     if (trendFilter.startsWith("Q")) {
       const q = Number(trendFilter.slice(1));
@@ -281,7 +292,9 @@ export default function DashboardClient({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200/80 p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="text-sm font-bold text-gray-800">{d.chartTitle}</h2>
+            <h2 className="text-sm font-bold text-gray-800">
+              {lang === "en" ? "Cashflow Trend" : "Tren Arus Kas"}
+            </h2>
             <div className="flex flex-wrap items-center gap-3">
               <select
                 aria-label="Filter tren arus kas"
@@ -295,6 +308,7 @@ export default function DashboardClient({
                 <option value="4m">{lang === "en" ? "4 Months" : "4 Bulan"}</option>
                 <option value="5m">{lang === "en" ? "5 Months" : "5 Bulan"}</option>
                 <option value="6m">{lang === "en" ? "6 Months" : "6 Bulan"}</option>
+                <option value="1y">{lang === "en" ? `1 Year (${trackerYear})` : `1 Tahun (${trackerYear})`}</option>
                 <option value="Q1">{lang === "en" ? "Quarter 1 (Jan–Mar)" : "Kuartal 1 (Jan–Mar)"}</option>
                 <option value="Q2">{lang === "en" ? "Quarter 2 (Apr–Jun)" : "Kuartal 2 (Apr–Jun)"}</option>
                 <option value="Q3">{lang === "en" ? "Quarter 3 (Jul–Sep)" : "Kuartal 3 (Jul–Sep)"}</option>
