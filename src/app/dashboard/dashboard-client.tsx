@@ -70,6 +70,7 @@ export default function DashboardClient({
     return Array.from(yrs).sort((a, b) => b - a);
   }, [transactions, currentYear]);
 
+  const [trendYear, setTrendYear] = useState<number>(currentYear);
   const [trendFilter, setTrendFilter] = useState<TrendFilter>("6m");
   const [trackerYear, setTrackerYear] = useState<number>(currentYear);
 
@@ -81,7 +82,7 @@ export default function DashboardClient({
 
     if (trendFilter === "1y") {
       return monthLabels.map((label, idx) => {
-        const ym = `${trackerYear}-${String(idx + 1).padStart(2, "0")}`;
+        const ym = `${trendYear}-${String(idx + 1).padStart(2, "0")}`;
         return {
           month: label,
           income: sumMonth(ym, "income"),
@@ -95,7 +96,7 @@ export default function DashboardClient({
       const startMonth = (q - 1) * 3 + 1;
       return [0, 1, 2].map((offset) => {
         const m = startMonth + offset;
-        const ym = `${trackerYear}-${String(m).padStart(2, "0")}`;
+        const ym = `${trendYear}-${String(m).padStart(2, "0")}`;
         return {
           month: monthLabels[m - 1],
           income: sumMonth(ym, "income"),
@@ -106,8 +107,9 @@ export default function DashboardClient({
 
     const monthsCount = Number(trendFilter.replace("m", "")) || 6;
     const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+    const anchorMonth = trendYear === now.getFullYear() ? now.getMonth() : 11;
     return Array.from({ length: monthsCount }, (_, i) => {
-      const dt = new Date(now.getFullYear(), now.getMonth() - (monthsCount - 1 - i), 1);
+      const dt = new Date(trendYear, anchorMonth - (monthsCount - 1 - i), 1);
       const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
       return {
         month: monthLabels[dt.getMonth()],
@@ -115,7 +117,7 @@ export default function DashboardClient({
         expense: sumMonth(ym, "expense"),
       };
     });
-  }, [transactions, trendFilter, trackerYear, monthLabels]);
+  }, [transactions, trendFilter, trendYear, monthLabels]);
 
   const monthlyPayments = useMemo(() => {
     return monthLabels.map((label, idx) => {
@@ -295,7 +297,19 @@ export default function DashboardClient({
             <h2 className="text-sm font-bold text-gray-800">
               {lang === "en" ? "Cashflow Trend" : "Tren Arus Kas"}
             </h2>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                aria-label="Filter tahun tren arus kas"
+                value={trendYear}
+                onChange={(e) => setTrendYear(Number(e.target.value))}
+                className="border border-gray-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-skyterra-cyan/30"
+              >
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
               <select
                 aria-label="Filter tren arus kas"
                 value={trendFilter}
@@ -308,7 +322,7 @@ export default function DashboardClient({
                 <option value="4m">{lang === "en" ? "4 Months" : "4 Bulan"}</option>
                 <option value="5m">{lang === "en" ? "5 Months" : "5 Bulan"}</option>
                 <option value="6m">{lang === "en" ? "6 Months" : "6 Bulan"}</option>
-                <option value="1y">{lang === "en" ? `1 Year (${trackerYear})` : `1 Tahun (${trackerYear})`}</option>
+                <option value="1y">{lang === "en" ? "1 Year (Jan–Dec)" : "1 Tahun (Jan–Des)"}</option>
                 <option value="Q1">{lang === "en" ? "Quarter 1 (Jan–Mar)" : "Kuartal 1 (Jan–Mar)"}</option>
                 <option value="Q2">{lang === "en" ? "Quarter 2 (Apr–Jun)" : "Kuartal 2 (Apr–Jun)"}</option>
                 <option value="Q3">{lang === "en" ? "Quarter 3 (Jul–Sep)" : "Kuartal 3 (Jul–Sep)"}</option>
