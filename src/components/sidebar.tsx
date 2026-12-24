@@ -71,10 +71,10 @@ export default function Sidebar({ role }: { role: Role }) {
         {!collapsed && (
           <div className="overflow-hidden">
             <p className="text-sm font-bold tracking-wide leading-none">
-              SKYTERRA
+              TERRAFLOW
             </p>
             <p className="text-[10px] text-gray-400 tracking-widest">
-              NUSANTARA
+              PT SKYTERRA NUSANTARA
             </p>
           </div>
         )}

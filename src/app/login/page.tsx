@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LoginForm from "./login-form";
 
 export const metadata: Metadata = {
-  title: "Masuk — SkyTerra Financial Portal",
+  title: "Masuk — TerraFlow",
 };
 
 // Garis kontur topografi: kurva tertutup dengan "noise" deterministik,
@@ -63,7 +63,7 @@ export default function LoginPage({
         <div className="relative flex items-center gap-3">
           <Logo />
           <div>
-            <p className="text-base font-semibold leading-tight">SkyTerra</p>
+            <p className="text-base font-semibold leading-tight">TerraFlow</p>
             <p className="text-xs text-white/60">PT SkyTerra Nusantara</p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function LoginPage({
         <div className="w-full max-w-sm">
           <div className="mb-10 flex items-center gap-3 lg:hidden">
             <Logo />
-            <p className="text-base font-semibold text-slate-900">SkyTerra</p>
+            <p className="text-base font-semibold text-slate-900">TerraFlow</p>
           </div>
 
           <LoginForm from={searchParams.from ?? ""} />

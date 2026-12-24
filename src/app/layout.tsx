@@ -3,7 +3,7 @@ import { PreferencesProvider } from "@/components/preferences-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SkyTerra Financial Portal",
+  title: "TerraFlow — PT SkyTerra Nusantara",
   description: "Sistem Informasi Financial Report & Management Arus Kas - PT SkyTerra Nusantara",
 };
 
