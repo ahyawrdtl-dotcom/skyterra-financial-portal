@@ -225,14 +225,15 @@ export async function adjustStock(
         throw new InventoryError(`Stok tidak cukup. Sisa stok ${item.name}: ${item.stock}.`);
       }
       const nextStock = item.stock + (type === "in" ? qty : -qty);
-      const saved = await tx.sparepart.update({
-        where: { id },
+      const res = await tx.sparepart.updateMany({
+        where: { id, stock: item.stock },
         data: { stock: nextStock },
       });
+      if (res.count === 0) throw new InventoryError("Stok baru saja berubah. Silakan coba lagi.");
       await tx.stockMovement.create({
         data: {
-          itemId: saved.id,
-          itemName: saved.name,
+          itemId: item.id,
+          itemName: item.name,
           type,
           qty,
           stockAfter: nextStock,
@@ -240,7 +241,7 @@ export async function adjustStock(
           by: user.name,
         },
       });
-      return saved;
+      return { ...item, stock: nextStock };
     });
     return mapPart(updated);
   }
